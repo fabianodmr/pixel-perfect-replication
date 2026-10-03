@@ -19,9 +19,12 @@ import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PersonalizadosRouteImport } from './routes/personalizados'
 import { Route as ProdutosRouteImport } from './routes/produtos'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as ProdutoSlugRouteImport } from './routes/produto.$slug'
 import { Route as QSlugRouteImport } from './routes/q.$slug'
+import { Route as AuthenticatedAdminSplatRouteImport } from './routes/_authenticated/admin.$'
+import { Route as AuthenticatedAdminAtividadesRouteImport } from './routes/_authenticated/admin.atividades'
 import { Route as AuthenticatedAdminQrcodesRouteImport } from './routes/_authenticated/admin.qrcodes'
 
 const IndexRoute = IndexRouteImport.update({
@@ -73,6 +76,11 @@ const SobreRoute = SobreRouteImport.update({
   path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
   id: '/categoria/$slug',
   path: '/categoria/$slug',
@@ -88,11 +96,22 @@ const QSlugRoute = QSlugRouteImport.update({
   path: '/q/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminSplatRoute = AuthenticatedAdminSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAtividadesRoute =
+  AuthenticatedAdminAtividadesRouteImport.update({
+    id: '/atividades',
+    path: '/atividades',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminQrcodesRoute =
   AuthenticatedAdminQrcodesRouteImport.update({
-    id: '/admin/qrcodes',
-    path: '/admin/qrcodes',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/qrcodes',
+    path: '/qrcodes',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -105,9 +124,12 @@ export interface FileRoutesByFullPath {
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
   '/sobre': typeof SobreRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/q/$slug': typeof QSlugRoute
+  '/admin/$': typeof AuthenticatedAdminSplatRoute
+  '/admin/atividades': typeof AuthenticatedAdminAtividadesRoute
   '/admin/qrcodes': typeof AuthenticatedAdminQrcodesRoute
 }
 export interface FileRoutesByTo {
@@ -120,9 +142,12 @@ export interface FileRoutesByTo {
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
   '/sobre': typeof SobreRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/q/$slug': typeof QSlugRoute
+  '/admin/$': typeof AuthenticatedAdminSplatRoute
+  '/admin/atividades': typeof AuthenticatedAdminAtividadesRoute
   '/admin/qrcodes': typeof AuthenticatedAdminQrcodesRoute
 }
 export interface FileRoutesById {
@@ -137,9 +162,12 @@ export interface FileRoutesById {
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
   '/sobre': typeof SobreRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/q/$slug': typeof QSlugRoute
+  '/_authenticated/admin/$': typeof AuthenticatedAdminSplatRoute
+  '/_authenticated/admin/atividades': typeof AuthenticatedAdminAtividadesRoute
   '/_authenticated/admin/qrcodes': typeof AuthenticatedAdminQrcodesRoute
 }
 export interface FileRouteTypes {
@@ -154,9 +182,12 @@ export interface FileRouteTypes {
     | '/personalizados'
     | '/produtos'
     | '/sobre'
+    | '/admin'
     | '/categoria/$slug'
     | '/produto/$slug'
     | '/q/$slug'
+    | '/admin/$'
+    | '/admin/atividades'
     | '/admin/qrcodes'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -169,9 +200,12 @@ export interface FileRouteTypes {
     | '/personalizados'
     | '/produtos'
     | '/sobre'
+    | '/admin'
     | '/categoria/$slug'
     | '/produto/$slug'
     | '/q/$slug'
+    | '/admin/$'
+    | '/admin/atividades'
     | '/admin/qrcodes'
   id:
     | '__root__'
@@ -185,9 +219,12 @@ export interface FileRouteTypes {
     | '/personalizados'
     | '/produtos'
     | '/sobre'
+    | '/_authenticated/admin'
     | '/categoria/$slug'
     | '/produto/$slug'
     | '/q/$slug'
+    | '/_authenticated/admin/$'
+    | '/_authenticated/admin/atividades'
     | '/_authenticated/admin/qrcodes'
   fileRoutesById: FileRoutesById
 }
@@ -279,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/categoria/$slug': {
       id: '/categoria/$slug'
       path: '/categoria/$slug'
@@ -300,22 +344,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/$': {
+      id: '/_authenticated/admin/$'
+      path: '/$'
+      fullPath: '/admin/$'
+      preLoaderRoute: typeof AuthenticatedAdminSplatRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/atividades': {
+      id: '/_authenticated/admin/atividades'
+      path: '/atividades'
+      fullPath: '/admin/atividades'
+      preLoaderRoute: typeof AuthenticatedAdminAtividadesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/qrcodes': {
       id: '/_authenticated/admin/qrcodes'
-      path: '/admin/qrcodes'
+      path: '/qrcodes'
       fullPath: '/admin/qrcodes'
       preLoaderRoute: typeof AuthenticatedAdminQrcodesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminSplatRoute: typeof AuthenticatedAdminSplatRoute
+  AuthenticatedAdminAtividadesRoute: typeof AuthenticatedAdminAtividadesRoute
   AuthenticatedAdminQrcodesRoute: typeof AuthenticatedAdminQrcodesRoute
 }
 
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminSplatRoute: AuthenticatedAdminSplatRoute,
+  AuthenticatedAdminAtividadesRoute: AuthenticatedAdminAtividadesRoute,
   AuthenticatedAdminQrcodesRoute: AuthenticatedAdminQrcodesRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

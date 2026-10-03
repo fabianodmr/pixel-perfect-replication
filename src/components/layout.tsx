@@ -264,6 +264,7 @@ function Footer() {
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  if (path.startsWith("/admin")) return <>{children}</>;
   const minimal = path.startsWith("/checkout");
   if (minimal) return <>{children}<CartDrawer /></>;
   return (
