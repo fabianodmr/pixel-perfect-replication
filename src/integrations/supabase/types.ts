@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_email: string | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_email?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_email?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           contact: string | null
@@ -91,6 +121,304 @@ export type Database = {
           },
         ]
       }
+      order_events: {
+        Row: {
+          actor: string | null
+          created_at: string
+          id: string
+          message: string
+          order_id: string
+          type: string
+        }
+        Insert: {
+          actor?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          order_id: string
+          type: string
+        }
+        Update: {
+          actor?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          order_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          id: string
+          image: string | null
+          order_id: string
+          product_id: string | null
+          product_name: string
+          qty: number
+          unit_cost: number | null
+          unit_price: number
+          variant: string | null
+        }
+        Insert: {
+          id?: string
+          image?: string | null
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          qty: number
+          unit_cost?: number | null
+          unit_price: number
+          variant?: string | null
+        }
+        Update: {
+          id?: string
+          image?: string | null
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          qty?: number
+          unit_cost?: number | null
+          unit_price?: number
+          variant?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: Json
+          channel: string
+          created_at: string
+          customer_name: string
+          discount: number
+          email: string | null
+          id: string
+          notes: string | null
+          number: number
+          payment_method: string
+          payment_status: string
+          phone: string | null
+          production: Json
+          production_status: string
+          shipping: number
+          status: string
+          subtotal: number
+          total: number
+          tracking_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: Json
+          channel?: string
+          created_at?: string
+          customer_name: string
+          discount?: number
+          email?: string | null
+          id?: string
+          notes?: string | null
+          number?: never
+          payment_method?: string
+          payment_status?: string
+          phone?: string | null
+          production?: Json
+          production_status?: string
+          shipping?: number
+          status?: string
+          subtotal?: number
+          total?: number
+          tracking_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: Json
+          channel?: string
+          created_at?: string
+          customer_name?: string
+          discount?: number
+          email?: string | null
+          id?: string
+          notes?: string | null
+          number?: never
+          payment_method?: string
+          payment_status?: string
+          phone?: string | null
+          production?: Json
+          production_status?: string
+          shipping?: number
+          status?: string
+          subtotal?: number
+          total?: number
+          tracking_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_variants: {
+        Row: {
+          created_at: string
+          id: string
+          image: string | null
+          name: string
+          options: Json
+          position: number
+          price: number | null
+          product_id: string
+          sku: string | null
+          stock: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image?: string | null
+          name: string
+          options?: Json
+          position?: number
+          price?: number | null
+          product_id: string
+          sku?: string | null
+          stock?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image?: string | null
+          name?: string
+          options?: Json
+          position?: number
+          price?: number | null
+          product_id?: string
+          sku?: string | null
+          stock?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          barcode: string | null
+          category: string | null
+          collection: string | null
+          color: string | null
+          compare_at: number | null
+          cost: number | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          dimensions: string | null
+          extra_days: number
+          id: string
+          images: string[]
+          is_custom: boolean
+          is_physical: boolean
+          material: string | null
+          name: string
+          price: number
+          production_hours: number | null
+          seo_description: string | null
+          seo_title: string | null
+          sku: string | null
+          slug: string
+          status: string
+          stock: number
+          tags: string[]
+          updated_at: string
+          videos: string[]
+          weight_g: number | null
+        }
+        Insert: {
+          barcode?: string | null
+          category?: string | null
+          collection?: string | null
+          color?: string | null
+          compare_at?: number | null
+          cost?: number | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          dimensions?: string | null
+          extra_days?: number
+          id?: string
+          images?: string[]
+          is_custom?: boolean
+          is_physical?: boolean
+          material?: string | null
+          name: string
+          price?: number
+          production_hours?: number | null
+          seo_description?: string | null
+          seo_title?: string | null
+          sku?: string | null
+          slug: string
+          status?: string
+          stock?: number
+          tags?: string[]
+          updated_at?: string
+          videos?: string[]
+          weight_g?: number | null
+        }
+        Update: {
+          barcode?: string | null
+          category?: string | null
+          collection?: string | null
+          color?: string | null
+          compare_at?: number | null
+          cost?: number | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          dimensions?: string | null
+          extra_days?: number
+          id?: string
+          images?: string[]
+          is_custom?: boolean
+          is_physical?: boolean
+          material?: string | null
+          name?: string
+          price?: number
+          production_hours?: number | null
+          seo_description?: string | null
+          seo_title?: string | null
+          sku?: string | null
+          slug?: string
+          status?: string
+          stock?: number
+          tags?: string[]
+          updated_at?: string
+          videos?: string[]
+          weight_g?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -135,12 +463,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_order: {
+        Args: { _customer: Json; _items: Json; _payment_method: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      log_activity: {
+        Args: { _action: string; _entity: string; _entity_id: string }
+        Returns: undefined
+      }
+      order_action: {
+        Args: { _action: string; _order_id: string; _payload?: Json }
+        Returns: undefined
       }
       resolve_qr: { Args: { _slug: string }; Returns: string }
       set_admin: {
