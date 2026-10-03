@@ -37,7 +37,7 @@ export function validatePixKey(type: PixKeyType, key: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k);
 }
 
-export function buildPix(o: { key: string; name: string; city: string; amount?: number; txid?: string; description?: string }) {
+export function buildPix(o: { key: string; name: string; city: string; amount?: number | undefined; txid?: string; description?: string }) {
   let account = emv("00", "br.gov.bcb.pix") + emv("01", o.key);
   const desc = ascii(o.description ?? "").slice(0, 40);
   if (desc) account += emv("02", desc);

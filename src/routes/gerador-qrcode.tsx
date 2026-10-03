@@ -108,7 +108,7 @@ function build(kind: Kind, f: Form): { ok: true; data: string; label: string; su
   }
 }
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string | undefined }) {
   return (
     <label className="block space-y-1.5 text-sm font-medium">
       <span>{label}</span>
