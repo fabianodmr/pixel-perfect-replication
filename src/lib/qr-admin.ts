@@ -1,8 +1,11 @@
 import { normalizeUrl } from "@/lib/qr-payloads";
 
-export type DynKind = "instagram" | "whatsapp" | "site" | "google" | "localizacao" | "outro";
+export type DynKind = "pix" | "instagram" | "whatsapp" | "site" | "google" | "localizacao" | "outro";
+
+export const PIX_PREFIX = "pix:";
 
 export const DYN_KINDS: { id: DynKind; name: string; placeholder: string; hint: string }[] = [
+  { id: "pix", name: "PIX", placeholder: "", hint: "Quem lê o QR cai numa página com o código PIX Copia e Cola para pagar." },
   { id: "instagram", name: "Instagram", placeholder: "@superiorcriativo", hint: "Digite o @ do perfil." },
   { id: "whatsapp", name: "WhatsApp", placeholder: "11 99999-9999", hint: "Número com DDD. O +55 é colocado automaticamente." },
   { id: "google", name: "Google", placeholder: "https://g.page/r/...", hint: "Link de avaliação ou do perfil no Google." },
@@ -15,6 +18,11 @@ export const DYN_KINDS: { id: DynKind; name: string; placeholder: string; hint: 
 export function toDestination(kind: DynKind, raw: string): { ok: true; url: string } | { ok: false; error: string } {
   const v = raw.trim();
   if (!v) return { ok: false, error: "Preencha o destino." };
+  if (kind === "pix") {
+    // For PIX, `raw` is the full EMV "copia e cola" payload built by the form.
+    if (!v.startsWith("000201")) return { ok: false, error: "Código PIX inválido." };
+    return { ok: true, url: PIX_PREFIX + v };
+  }
   switch (kind) {
     case "instagram": {
       if (/instagram\.com\//i.test(v)) {
