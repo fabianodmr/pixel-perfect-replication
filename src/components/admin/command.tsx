@@ -1,6 +1,6 @@
 /** Ctrl/Cmd+K palette: admin pages + live search in orders, products and QR Codes. */
 import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useAdminGo } from "./admin-link";
 import { useQuery } from "@tanstack/react-query";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,7 @@ import { ALL_NAV } from "./nav";
 import { brl } from "@/lib/admin";
 
 export function AdminCommand({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const navigate = useNavigate();
+  const nav = useAdminGo();
   const [term, setTerm] = useState("");
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function AdminCommand({ open, onOpenChange }: { open: boolean; onOpenChan
     },
   });
 
-  const go = (to: string) => { onOpenChange(false); setTerm(""); void navigate({ to }); };
+  const go = (to: string) => { onOpenChange(false); setTerm(""); nav(to); };
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>

@@ -1,6 +1,7 @@
 /** Admin chrome: sidebar (drawer on mobile), top bar, notifications, profile, theme. */
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
+import { AdminLink, useAdminGo } from "./admin-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, HelpCircle, Menu, Moon, Search, Sun, Monitor, X, LogOut, User } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -33,8 +34,8 @@ function NavLinkItem({ item, onClick }: { item: NavItem; onClick?: () => void })
   const path = useRouterState({ select: (s) => s.location.pathname });
   const active = item.path === "/admin" ? path === "/admin" || path === "/admin/" : path.startsWith(item.path);
   return (
-    <Link
-      to={item.path}
+    <AdminLink
+      href={item.path}
       onClick={onClick}
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -44,17 +45,17 @@ function NavLinkItem({ item, onClick }: { item: NavItem; onClick?: () => void })
       <item.icon className="h-4 w-4 shrink-0" />
       <span className="flex-1">{item.label}</span>
       {!item.ready && <span className="text-[10px] uppercase tracking-wide text-muted-foreground">breve</span>}
-    </Link>
+    </AdminLink>
   );
 }
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Menu do painel" className="flex h-full flex-col gap-4 overflow-y-auto p-3">
-      <Link to="/admin" onClick={onNavigate} className="flex items-center gap-2 px-2 py-1">
+      <AdminLink href="/admin" onClick={onNavigate} className="flex items-center gap-2 px-2 py-1">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-secondary font-display text-sm font-bold text-secondary-foreground">SC</span>
         <span className="font-display text-sm font-bold tracking-wide">SUPERIOR CRIATIVO</span>
-      </Link>
+      </AdminLink>
       {NAV_GROUPS.map((g, i) => (
         <div key={g.title ?? `g-${i}`} className="space-y-0.5">
           {g.title && <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>}
@@ -93,14 +94,14 @@ export function AdminShell({ email, children }: { email: string; children: React
   const [cmdOpen, setCmdOpen] = useState(false);
   const { theme, choose, dark } = useAdminTheme();
   const notes = useNotifications();
-  const navigate = useNavigate();
+  const go = useAdminGo();
   const qc = useQueryClient();
 
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/auth", replace: true });
+    go("/auth");
   };
 
   const ThemeIcon = theme === "dark" ? Moon : theme === "system" ? Monitor : Sun;
@@ -144,17 +145,17 @@ export function AdminShell({ email, children }: { email: string; children: React
                 <DropdownMenuLabel>Notificações</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {count === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">Tudo em dia por aqui.</p>
-                  : notes.data!.map((n) => <DropdownMenuItem key={n.text} onClick={() => void navigate({ to: n.to })}>{n.text}</DropdownMenuItem>)}
+                  : notes.data!.map((n) => <DropdownMenuItem key={n.text} onClick={() => go(n.to)}>{n.text}</DropdownMenuItem>)}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Link to="/admin/$" params={{ _splat: "ajuda" }} aria-label="Ajuda" className="rounded-md p-2 hover:bg-accent"><HelpCircle className="h-4 w-4" /></Link>
+            <AdminLink href="/admin/ajuda" aria-label="Ajuda" className="rounded-md p-2 hover:bg-accent"><HelpCircle className="h-4 w-4" /></AdminLink>
             <DropdownMenu>
               <DropdownMenuTrigger aria-label="Perfil" className="ml-1 grid h-8 w-8 place-items-center rounded-full bg-secondary text-xs font-bold uppercase text-secondary-foreground">{email.slice(0, 2)}</DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel className="max-w-56 truncate font-normal text-muted-foreground">{email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => void navigate({ to: "/admin/$", params: { _splat: "conta" } })}><User className="mr-2 h-4 w-4" />Minha conta</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void navigate({ to: "/" })}>Ver loja</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => go("/admin/conta")}><User className="mr-2 h-4 w-4" />Minha conta</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => go("/")}>Ver loja</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => void signOut()}><LogOut className="mr-2 h-4 w-4" />Sair</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
