@@ -30,12 +30,23 @@ export const Route = createFileRoute("/q/$slug")({
           console.error("resolve_qr failed", error);
           return new Response("Erro temporário. Tente novamente.", { status: 503 });
         }
-        if (!data || !/^https?:\/\//i.test(data)) return notFound();
+        if (!data) return notFound();
+        if (data.startsWith("pix:")) return pixPage(data.slice(4));
+        if (!/^https?:\/\//i.test(data)) return notFound();
         return new Response(null, { status: 302, headers: { Location: data, "Cache-Control": "no-store" } });
       },
     },
   },
 });
+
+function pixPage(payload: string) {
+  const esc = payload.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const js = payload.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  return new Response(
+    `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagamento PIX</title></head><body style="font-family:sans-serif;background:#141416;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;box-sizing:border-box"><div style="max-width:420px;width:100%;text-align:center"><h1 style="font-size:22px">Pagamento PIX</h1><p style="color:#aaa;font-size:14px">Copie o código abaixo e cole no aplicativo do seu banco (PIX Copia e Cola).</p><textarea readonly rows="6" style="width:100%;box-sizing:border-box;background:#1e1e22;color:#eee;border:1px solid #333;border-radius:12px;padding:12px;font-size:12px;word-break:break-all">${esc}</textarea><button onclick="navigator.clipboard.writeText('${js}').then(()=>{this.textContent='Copiado!'}).catch(()=>{const t=document.querySelector('textarea');t.select();document.execCommand('copy');this.textContent='Copiado!'})" style="margin-top:16px;width:100%;padding:14px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Copiar código PIX</button></div></body></html>`,
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+  );
+}
 
 function notFound() {
   return new Response(
