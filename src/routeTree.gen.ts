@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContaRouteImport } from './routes/conta'
+import { Route as GeradorQrcodeRouteImport } from './routes/gerador-qrcode'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as PersonalizadosRouteImport } from './routes/personalizados'
 import { Route as ProdutosRouteImport } from './routes/produtos'
@@ -32,6 +33,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ContaRoute = ContaRouteImport.update({
   id: '/conta',
   path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GeradorQrcodeRoute = GeradorQrcodeRouteImport.update({
+  id: '/gerador-qrcode',
+  path: '/gerador-qrcode',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfertasRoute = OfertasRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/conta': typeof ContaRoute
+  '/gerador-qrcode': typeof GeradorQrcodeRoute
   '/ofertas': typeof OfertasRoute
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/conta': typeof ContaRoute
+  '/gerador-qrcode': typeof GeradorQrcodeRoute
   '/ofertas': typeof OfertasRoute
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/conta': typeof ContaRoute
+  '/gerador-qrcode': typeof GeradorQrcodeRoute
   '/ofertas': typeof OfertasRoute
   '/personalizados': typeof PersonalizadosRoute
   '/produtos': typeof ProdutosRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/conta'
+    | '/gerador-qrcode'
     | '/ofertas'
     | '/personalizados'
     | '/produtos'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/conta'
+    | '/gerador-qrcode'
     | '/ofertas'
     | '/personalizados'
     | '/produtos'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/conta'
+    | '/gerador-qrcode'
     | '/ofertas'
     | '/personalizados'
     | '/produtos'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutRoute: typeof CheckoutRoute
   ContaRoute: typeof ContaRoute
+  GeradorQrcodeRoute: typeof GeradorQrcodeRoute
   OfertasRoute: typeof OfertasRoute
   PersonalizadosRoute: typeof PersonalizadosRoute
   ProdutosRoute: typeof ProdutosRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/conta'
       fullPath: '/conta'
       preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gerador-qrcode': {
+      id: '/gerador-qrcode'
+      path: '/gerador-qrcode'
+      fullPath: '/gerador-qrcode'
+      preLoaderRoute: typeof GeradorQrcodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ofertas': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutRoute: CheckoutRoute,
   ContaRoute: ContaRoute,
+  GeradorQrcodeRoute: GeradorQrcodeRoute,
   OfertasRoute: OfertasRoute,
   PersonalizadosRoute: PersonalizadosRoute,
   ProdutosRoute: ProdutosRoute,
