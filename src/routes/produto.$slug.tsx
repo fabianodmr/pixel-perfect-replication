@@ -40,7 +40,7 @@ function ProductPage() {
   const cart = useCart();
   const navigate = useNavigate();
   const [img, setImg] = useState(0);
-  const [color, setColor] = useState(p.colors[0]);
+  const [color, setColor] = useState<string>(p.colors[0]!);
   const [qty, setQty] = useState(1);
   const related = products.filter((x) => x.slug !== p.slug).slice(0, 4);
 
@@ -51,7 +51,7 @@ function ProductPage() {
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-6 md:grid-cols-2 md:gap-12 md:py-12">
         <div>
           <div className="overflow-hidden rounded-3xl border bg-surface">
-            <img src={p.images[img]} alt={p.name} width={800} height={1000} className="aspect-[4/5] w-full object-cover" />
+            <img src={p.images[img]!} alt={p.name} width={800} height={1000} className="aspect-[4/5] w-full object-cover" />
           </div>
           <div className="mt-3 flex gap-3">
             {p.images.map((src, i) => (
