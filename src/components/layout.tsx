@@ -230,7 +230,7 @@ function WhatsAppButton() {
 
 function Footer() {
   const cols = [
-    { t: "Loja", l: [["Produtos", "/produtos"], ["Personalizados", "/personalizados"], ["Ofertas", "/ofertas"], ["Gerador de QR Code", "/gerador-qrcode"]] },
+    { t: "Loja", l: [["Produtos", "/produtos"], ["Personalizados", "/personalizados"], ["Ofertas", "/ofertas"], ["Gerador de QR Code", "/gerador-qrcode"], ["Painel de QR Codes", "/admin/qrcodes"]] },
     { t: "Ajuda", l: [["Sobre nós", "/sobre"], ["Contato", "/sobre"], ["Rastrear pedido", "/conta"], ["Trocas e devoluções", "/sobre"]] },
     { t: "Legal", l: [["Política de privacidade", "/sobre"], ["Termos de uso", "/sobre"]] },
   ] as const;
