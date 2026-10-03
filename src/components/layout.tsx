@@ -31,7 +31,7 @@ const msgs = [
 function TopBar() {
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % msgs.length), 3500); return () => clearInterval(t); }, []);
-  const M = msgs[i];
+  const M = msgs[i]!;
   return (
     <div className="border-b bg-card text-xs text-muted-foreground">
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-8 px-4">
@@ -198,7 +198,7 @@ function CartDrawer() {
                   <div key={p.slug} className="flex items-center gap-3 rounded-xl bg-surface p-2">
                     <img src={p.images[0]} alt="" className="h-12 w-12 rounded-lg object-cover" />
                     <div className="flex-1 text-sm"><p className="font-medium">{p.name}</p><p className="text-muted-foreground">{brl(p.price)}</p></div>
-                    <button onClick={() => cart.add(p.slug, p.colors[0])} className="btn btn-ghost min-h-9 px-3 text-xs">Adicionar</button>
+                    <button onClick={() => cart.add(p.slug, p.colors[0]!)} className="btn btn-ghost min-h-9 px-3 text-xs">Adicionar</button>
                   </div>
                 ))}
               </div>

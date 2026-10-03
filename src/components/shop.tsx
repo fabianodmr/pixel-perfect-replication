@@ -29,7 +29,7 @@ export function ProductCard({ p }: { p: Product }) {
       </Link>
       <button
         aria-label={`Adicionar ${p.name} ao carrinho`}
-        onClick={() => { cart.add(p.slug, p.colors[0]); toast.success("Adicionado ao carrinho"); cart.setOpen(true); }}
+        onClick={() => { cart.add(p.slug, p.colors[0]!); toast.success("Adicionado ao carrinho"); cart.setOpen(true); }}
         className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
       >
         <Plus className="h-5 w-5" />
