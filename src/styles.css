@@ -115,3 +115,33 @@
   animation: marquee 30s linear infinite;
 }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ===== Admin panel theme (isolated from the storefront) ===== */
+:root { --warning: oklch(0.78 0.15 80); --info: oklch(0.65 0.14 245); }
+@theme inline { --color-warning: var(--warning); --color-info: var(--info); }
+.admin-light {
+  --background: oklch(0.975 0.002 260);
+  --foreground: oklch(0.2 0.006 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.006 260);
+  --surface: oklch(0.96 0.003 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.006 260);
+  --primary: oklch(0.66 0.19 45);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.2 0.006 260);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.955 0.003 260);
+  --muted-foreground: oklch(0.5 0.01 260);
+  --accent: oklch(0.94 0.004 260);
+  --accent-foreground: oklch(0.2 0.006 260);
+  --border: oklch(0.2 0.01 260 / 11%);
+  --input: oklch(0.2 0.01 260 / 18%);
+  --success: oklch(0.58 0.15 150);
+  --warning: oklch(0.7 0.15 75);
+  --info: oklch(0.55 0.15 245);
+  --glow: none;
+}
+.admin-root { background: var(--background); color: var(--foreground); }
+.admin-root .field { min-height: 2.5rem; padding: .5rem .75rem; font-size: .9rem; border-radius: .6rem; background: var(--card); }
+.admin-root .btn { min-height: 2.5rem; padding: 0 1rem; border-radius: .6rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
