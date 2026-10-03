@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Copy, Download, Pencil, BarChart3, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { DYN_KINDS, makeSlug, scanUrl, toDestination, type DynKind } from "@/lib/qr-admin";
+import { DYN_KINDS, PIX_PREFIX, makeSlug, scanUrl, toDestination, type DynKind } from "@/lib/qr-admin";
+import { buildPix, normalizePixKey, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
 
 export type QrRow = Database["public"]["Tables"]["dynamic_qrs"]["Row"];
 export type ClientRow = Database["public"]["Tables"]["clients"]["Row"];
@@ -21,12 +22,26 @@ export function QrForm({ clients, editing, onDone }: { clients: ClientRow[]; edi
   const [label, setLabel] = useState(editing?.label ?? "");
   const [clientId, setClientId] = useState(editing?.client_id ?? "");
   const [kind, setKind] = useState<DynKind>((editing?.kind as DynKind) ?? "instagram");
-  const [dest, setDest] = useState(editing?.destination ?? "");
+  const [dest, setDest] = useState(editing?.kind === "pix" ? "" : (editing?.destination ?? ""));
+  const [pixKeyType, setPixKeyType] = useState<PixKeyType>("phone");
+  const [pixKey, setPixKey] = useState("");
+  const [pixName, setPixName] = useState("");
+  const [pixCity, setPixCity] = useState("");
+  const [pixAmount, setPixAmount] = useState("");
   const meta = DYN_KINDS.find((k) => k.id === kind)!;
 
   const save = useMutation({
     mutationFn: async () => {
-      const r = toDestination(kind, dest);
+      let rawDest = dest;
+      if (kind === "pix") {
+        if (!validatePixKey(pixKeyType, pixKey)) throw new Error("Chave PIX inválida para o tipo escolhido.");
+        if (!pixName.trim()) throw new Error("Preencha o nome de quem recebe.");
+        if (!pixCity.trim()) throw new Error("Preencha a cidade.");
+        const amount = parseAmount(pixAmount);
+        if (Number.isNaN(amount)) throw new Error("Valor inválido. Use vírgula, ex.: 49,90.");
+        rawDest = buildPix({ key: normalizePixKey(pixKeyType, pixKey), name: pixName, city: pixCity, amount });
+      }
+      const r = toDestination(kind, rawDest);
       if (!r.ok) throw new Error(r.error);
       if (!label.trim()) throw new Error("Dê um nome para o QR Code.");
       const row = { label: label.trim(), client_id: clientId || null, kind, destination: r.url };
@@ -64,10 +79,35 @@ export function QrForm({ clients, editing, onDone }: { clients: ClientRow[]; edi
           ))}
         </div>
       </div>
-      <label className="block space-y-1.5 text-sm font-medium"><span>Destino</span>
-        <input className="field" value={dest} onChange={(e) => setDest(e.target.value)} placeholder={meta.placeholder} />
-        <span className="block text-xs font-normal text-muted-foreground">{meta.hint}</span>
-      </label>
+      {kind === "pix" ? (
+        <div className="space-y-3 rounded-2xl border bg-surface p-4">
+          <p className="text-xs text-muted-foreground">{meta.hint}{editing ? " Preencha os dados novamente para atualizar." : ""}</p>
+          <label className="block space-y-1.5 text-sm font-medium"><span>Tipo de chave</span>
+            <select className="field" value={pixKeyType} onChange={(e) => setPixKeyType(e.target.value as PixKeyType)}>
+              <option value="phone">Celular</option><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="random">Chave aleatória</option>
+            </select>
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium"><span>Chave PIX</span>
+            <input className="field" value={pixKey} onChange={(e) => setPixKey(e.target.value)} placeholder="11 99999-9999" />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm font-medium"><span>Nome de quem recebe</span>
+              <input className="field" value={pixName} onChange={(e) => setPixName(e.target.value)} placeholder="Superior Criativo" maxLength={25} />
+            </label>
+            <label className="block space-y-1.5 text-sm font-medium"><span>Cidade</span>
+              <input className="field" value={pixCity} onChange={(e) => setPixCity(e.target.value)} placeholder="São Paulo" maxLength={15} />
+            </label>
+          </div>
+          <label className="block space-y-1.5 text-sm font-medium"><span>Valor (opcional)</span>
+            <input className="field" value={pixAmount} onChange={(e) => setPixAmount(e.target.value)} placeholder="49,90 — vazio = cliente escolhe" inputMode="decimal" />
+          </label>
+        </div>
+      ) : (
+        <label className="block space-y-1.5 text-sm font-medium"><span>Destino</span>
+          <input className="field" value={dest} onChange={(e) => setDest(e.target.value)} placeholder={meta.placeholder} />
+          <span className="block text-xs font-normal text-muted-foreground">{meta.hint}</span>
+        </label>
+      )}
       {editing && <p className="rounded-xl bg-surface p-3 text-xs text-muted-foreground">O link impresso continua <b className="text-foreground">{scanUrl(editing.slug)}</b>. Só muda para onde ele leva.</p>}
       <div className="flex gap-2">
         <button disabled={save.isPending} className="btn btn-primary flex-1">{save.isPending ? "Salvando..." : editing ? "Salvar novo destino" : "Criar QR Code"}</button>
@@ -107,7 +147,11 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
           </div>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${qr.active ? "bg-primary/10 text-primary" : "bg-surface text-muted-foreground"}`}>{qr.active ? "Ativo" : "Pausado"}</span>
         </div>
-        <a href={qr.destination} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate text-sm hover:text-primary"><ExternalLink className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{qr.destination}</span></a>
+        {qr.destination.startsWith(PIX_PREFIX) ? (
+          <button onClick={() => { navigator.clipboard.writeText(qr.destination.slice(PIX_PREFIX.length)); toast.success("Código PIX copiado"); }} className="flex items-center gap-1 truncate text-left text-sm hover:text-primary"><Copy className="h-3.5 w-3.5 shrink-0" /><span className="truncate">PIX Copia e Cola — clique para copiar o código</span></button>
+        ) : (
+          <a href={qr.destination} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate text-sm hover:text-primary"><ExternalLink className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{qr.destination}</span></a>
+        )}
         <p className="flex items-center gap-1 text-xs text-muted-foreground"><BarChart3 className="h-3.5 w-3.5" />{qr.scan_count} leituras{qr.last_scanned_at ? ` · última em ${new Date(qr.last_scanned_at).toLocaleString("pt-BR")}` : ""}</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <button onClick={onEdit} className="btn btn-primary h-9 px-3 text-xs"><Pencil className="h-3.5 w-3.5" />Redirecionar</button>
