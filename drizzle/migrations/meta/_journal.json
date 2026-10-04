@@ -15,6 +15,13 @@
       "when": 1791003009394,
       "tag": "0001_admin_core_orders_products",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791080023377,
+      "tag": "0002_admin_complete_modules",
+      "breakpoints": true
     }
   ]
 }
