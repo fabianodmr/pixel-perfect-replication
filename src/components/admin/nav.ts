@@ -4,8 +4,8 @@ import {
 } from "lucide-react";
 
 /**
- * `path` is the real URL. Modules not built yet live under the /admin/$ splat
- * page ("em breve") so every sidebar link always opens something.
+ * `path` is the real URL. Modules that share the generic administrative
+ * workspace are rendered by the /admin/$ splat route.
  */
 export type NavItem = { label: string; path: string; icon: LucideIcon; ready: boolean; keywords?: string };
 

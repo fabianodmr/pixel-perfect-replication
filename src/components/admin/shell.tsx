@@ -44,7 +44,7 @@ function NavLinkItem({ item, onClick }: { item: NavItem; onClick?: () => void })
     >
       <item.icon className="h-4 w-4 shrink-0" />
       <span className="flex-1">{item.label}</span>
-      {!item.ready && <span className="text-[10px] uppercase tracking-wide text-muted-foreground">breve</span>}
+      {!item.ready && <span className="text-[10px] uppercase tracking-wide text-muted-foreground">abrir</span>}
     </AdminLink>
   );
 }
