@@ -30,7 +30,7 @@ function useAdminTheme() {
   return { theme, choose, dark };
 }
 
-function NavLinkItem({ item, onClick }: { item: NavItem; onClick?: () => void }) {
+function NavLinkItem({ item, onClick }: { item: NavItem; onClick?: (() => void) | undefined }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const active = item.path === "/admin" ? path === "/admin" || path === "/admin/" : path.startsWith(item.path);
   return (
