@@ -63,6 +63,7 @@ function DashboardPage() {
   }
 
   const data = dashboard.data;
+  if (!data) return null;
   const stats = [
     { label: "Vendas recentes", value: brl(data.revenue), icon: Wallet },
     { label: "Pedidos recentes", value: data.orders.length, icon: Package },
