@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, Download, Pencil, BarChart3, ExternalLink } from "lucide-react";
+import { Copy, Download, Pencil, BarChart3, ExternalLink, Palette } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { DYN_KINDS, PIX_PREFIX, makeSlug, scanUrl, toDestination, type DynKind } from "@/lib/qr-admin";
@@ -120,14 +120,34 @@ export function QrForm({ clients, editing, onDone }: { clients: ClientRow[]; edi
 export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow | undefined; onEdit: () => void }) {
   const qc = useQueryClient();
   const [img, setImg] = useState("");
+  const [customizing, setCustomizing] = useState(false);
+  const [fg, setFg] = useState(qr.fg);
+  const [bg, setBg] = useState(qr.bg);
+  const [ecc, setEcc] = useState(qr.ecc as "L" | "M" | "Q" | "H");
+  const [margin, setMargin] = useState(qr.margin);
   const url = scanUrl(qr.slug);
+  const opts = { width: 600, margin, errorCorrectionLevel: ecc, color: { dark: fg, light: bg } } as const;
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }).then(setImg).catch(() => setImg(""));
-  }, [url]);
+    QRCode.toDataURL(url, opts).then(setImg).catch(() => setImg(""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, fg, bg, ecc, margin]);
+
+  const saveStyle = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("dynamic_qrs").update({ fg, bg, ecc, margin }).eq("id", qr.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Personalização salva.");
+      qc.invalidateQueries({ queryKey: ["dyn-qrs"] });
+      setCustomizing(false);
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
 
   async function downloadSvg() {
     try {
-      const svg = await QRCode.toString(url, { type: "svg", width: 600, margin: 2, errorCorrectionLevel: "M" });
+      const svg = await QRCode.toString(url, { type: "svg", ...opts });
       const blob = new Blob([svg], { type: "image/svg+xml" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -172,8 +192,36 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
           {img && <a href={img} download={`qr-${qr.slug}.png`} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />PNG</a>}
           <button onClick={downloadSvg} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />SVG</button>
           <button onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copiado"); }} className="btn btn-ghost h-9 border px-3 text-xs"><Copy className="h-3.5 w-3.5" />Link</button>
+          <button onClick={() => setCustomizing((v) => !v)} aria-expanded={customizing} className={`btn h-9 border px-3 text-xs ${customizing ? "btn-primary" : "btn-ghost"}`}><Palette className="h-3.5 w-3.5" />Personalizar</button>
           <button onClick={() => toggle.mutate()} className="btn btn-ghost h-9 border px-3 text-xs">{qr.active ? "Pausar" : "Ativar"}</button>
         </div>
+        {customizing && (
+          <div className="space-y-3 rounded-2xl border bg-surface p-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="block space-y-1 text-xs font-medium"><span>Cor do código</span>
+                <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-9 w-full cursor-pointer rounded-lg border bg-card" />
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Cor do fundo</span>
+                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-9 w-full cursor-pointer rounded-lg border bg-card" />
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Correção de erro</span>
+                <select className="field h-9" value={ecc} onChange={(e) => setEcc(e.target.value as "L" | "M" | "Q" | "H")}>
+                  <option value="L">L — 7%</option><option value="M">M — 15%</option><option value="Q">Q — 25%</option><option value="H">H — 30%</option>
+                </select>
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Margem</span>
+                <select className="field h-9" value={margin} onChange={(e) => setMargin(Number(e.target.value))}>
+                  {[0, 1, 2, 3, 4, 6, 8].map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="text-xs text-muted-foreground">Correção de erro maior aguenta mais dano na impressão — recomendado Q ou H para plaquinhas.</p>
+            <div className="flex gap-2">
+              <button onClick={() => saveStyle.mutate()} disabled={saveStyle.isPending} className="btn btn-primary h-9 px-3 text-xs">{saveStyle.isPending ? "Salvando..." : "Salvar personalização"}</button>
+              <button onClick={() => { setFg(qr.fg); setBg(qr.bg); setEcc(qr.ecc as "L" | "M" | "Q" | "H"); setMargin(qr.margin); setCustomizing(false); }} className="btn btn-ghost h-9 border px-3 text-xs">Descartar</button>
+            </div>
+          </div>
+        )}
       </div>
     </article>
   );
