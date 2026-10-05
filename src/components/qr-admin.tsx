@@ -120,14 +120,34 @@ export function QrForm({ clients, editing, onDone }: { clients: ClientRow[]; edi
 export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow | undefined; onEdit: () => void }) {
   const qc = useQueryClient();
   const [img, setImg] = useState("");
+  const [customizing, setCustomizing] = useState(false);
+  const [fg, setFg] = useState(qr.fg);
+  const [bg, setBg] = useState(qr.bg);
+  const [ecc, setEcc] = useState(qr.ecc as "L" | "M" | "Q" | "H");
+  const [margin, setMargin] = useState(qr.margin);
   const url = scanUrl(qr.slug);
+  const opts = { width: 600, margin, errorCorrectionLevel: ecc, color: { dark: fg, light: bg } } as const;
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }).then(setImg).catch(() => setImg(""));
-  }, [url]);
+    QRCode.toDataURL(url, opts).then(setImg).catch(() => setImg(""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, fg, bg, ecc, margin]);
+
+  const saveStyle = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("dynamic_qrs").update({ fg, bg, ecc, margin }).eq("id", qr.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Personalização salva.");
+      qc.invalidateQueries({ queryKey: ["dyn-qrs"] });
+      setCustomizing(false);
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
 
   async function downloadSvg() {
     try {
-      const svg = await QRCode.toString(url, { type: "svg", width: 600, margin: 2, errorCorrectionLevel: "M" });
+      const svg = await QRCode.toString(url, { type: "svg", ...opts });
       const blob = new Blob([svg], { type: "image/svg+xml" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
