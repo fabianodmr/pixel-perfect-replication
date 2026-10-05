@@ -192,8 +192,36 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
           {img && <a href={img} download={`qr-${qr.slug}.png`} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />PNG</a>}
           <button onClick={downloadSvg} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />SVG</button>
           <button onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copiado"); }} className="btn btn-ghost h-9 border px-3 text-xs"><Copy className="h-3.5 w-3.5" />Link</button>
+          <button onClick={() => setCustomizing((v) => !v)} aria-expanded={customizing} className={`btn h-9 border px-3 text-xs ${customizing ? "btn-primary" : "btn-ghost"}`}><Palette className="h-3.5 w-3.5" />Personalizar</button>
           <button onClick={() => toggle.mutate()} className="btn btn-ghost h-9 border px-3 text-xs">{qr.active ? "Pausar" : "Ativar"}</button>
         </div>
+        {customizing && (
+          <div className="space-y-3 rounded-2xl border bg-surface p-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="block space-y-1 text-xs font-medium"><span>Cor do código</span>
+                <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-9 w-full cursor-pointer rounded-lg border bg-card" />
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Cor do fundo</span>
+                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-9 w-full cursor-pointer rounded-lg border bg-card" />
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Correção de erro</span>
+                <select className="field h-9" value={ecc} onChange={(e) => setEcc(e.target.value as "L" | "M" | "Q" | "H")}>
+                  <option value="L">L — 7%</option><option value="M">M — 15%</option><option value="Q">Q — 25%</option><option value="H">H — 30%</option>
+                </select>
+              </label>
+              <label className="block space-y-1 text-xs font-medium"><span>Margem</span>
+                <select className="field h-9" value={margin} onChange={(e) => setMargin(Number(e.target.value))}>
+                  {[0, 1, 2, 3, 4, 6, 8].map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="text-xs text-muted-foreground">Correção de erro maior aguenta mais dano na impressão — recomendado Q ou H para plaquinhas.</p>
+            <div className="flex gap-2">
+              <button onClick={() => saveStyle.mutate()} disabled={saveStyle.isPending} className="btn btn-primary h-9 px-3 text-xs">{saveStyle.isPending ? "Salvando..." : "Salvar personalização"}</button>
+              <button onClick={() => { setFg(qr.fg); setBg(qr.bg); setEcc(qr.ecc as "L" | "M" | "Q" | "H"); setMargin(qr.margin); setCustomizing(false); }} className="btn btn-ghost h-9 border px-3 text-xs">Descartar</button>
+            </div>
+          </div>
+        )}
       </div>
     </article>
   );
