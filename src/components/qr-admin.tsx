@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, Download, Pencil, BarChart3, ExternalLink } from "lucide-react";
+import { Copy, Download, Pencil, BarChart3, ExternalLink, Palette } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { DYN_KINDS, PIX_PREFIX, makeSlug, scanUrl, toDestination, type DynKind } from "@/lib/qr-admin";
