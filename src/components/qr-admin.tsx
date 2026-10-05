@@ -125,6 +125,20 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
     QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }).then(setImg).catch(() => setImg(""));
   }, [url]);
 
+  async function downloadSvg() {
+    try {
+      const svg = await QRCode.toString(url, { type: "svg", width: 600, margin: 2, errorCorrectionLevel: "M" });
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `qr-${qr.slug}.svg`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      toast.error("Não foi possível gerar o SVG.");
+    }
+  }
+
   const toggle = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("dynamic_qrs").update({ active: !qr.active }).eq("id", qr.id);
@@ -156,6 +170,7 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
         <div className="flex flex-wrap gap-2 pt-1">
           <button onClick={onEdit} className="btn btn-primary h-9 px-3 text-xs"><Pencil className="h-3.5 w-3.5" />Redirecionar</button>
           {img && <a href={img} download={`qr-${qr.slug}.png`} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />PNG</a>}
+          <button onClick={downloadSvg} className="btn btn-ghost h-9 border px-3 text-xs"><Download className="h-3.5 w-3.5" />SVG</button>
           <button onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copiado"); }} className="btn btn-ghost h-9 border px-3 text-xs"><Copy className="h-3.5 w-3.5" />Link</button>
           <button onClick={() => toggle.mutate()} className="btn btn-ghost h-9 border px-3 text-xs">{qr.active ? "Pausar" : "Ativar"}</button>
         </div>
