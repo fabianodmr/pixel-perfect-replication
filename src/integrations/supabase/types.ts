@@ -310,13 +310,17 @@ export type Database = {
       dynamic_qrs: {
         Row: {
           active: boolean
+          bg: string
           client_id: string | null
           created_at: string
           destination: string
+          ecc: string
+          fg: string
           id: string
           kind: string
           label: string
           last_scanned_at: string | null
+          margin: number
           order_id: string | null
           project: string | null
           scan_count: number
@@ -325,13 +329,17 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          bg?: string
           client_id?: string | null
           created_at?: string
           destination: string
+          ecc?: string
+          fg?: string
           id?: string
           kind: string
           label: string
           last_scanned_at?: string | null
+          margin?: number
           order_id?: string | null
           project?: string | null
           scan_count?: number
@@ -340,13 +348,17 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          bg?: string
           client_id?: string | null
           created_at?: string
           destination?: string
+          ecc?: string
+          fg?: string
           id?: string
           kind?: string
           label?: string
           last_scanned_at?: string | null
+          margin?: number
           order_id?: string | null
           project?: string | null
           scan_count?: number

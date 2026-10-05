@@ -22,6 +22,13 @@
       "when": 1791080023377,
       "tag": "0002_admin_complete_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791179551429,
+      "tag": "0003_dynamic_qrs_customization",
+      "breakpoints": true
     }
   ]
 }
