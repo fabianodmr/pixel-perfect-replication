@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   QrCode, Star, Wifi, Instagram, MessageCircle, Globe, MapPin, Download, Copy, Eye, Trash2, RotateCcw, Info, Eraser,
 } from "lucide-react";
-import { buildPix, buildWifi, normalizePixKey, normalizeUrl, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
+import { buildPix, buildReliefSvg, buildWifi, normalizePixKey, normalizeUrl, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
 
 export const Route = createFileRoute("/gerador-qrcode")({
   head: () => ({
@@ -143,7 +143,7 @@ function QrPage() {
     if (!result) return;
     const opts = { errorCorrectionLevel: ecl, margin, color: { dark: fg, light: bg } };
     QRCode.toDataURL(result.data, { ...opts, width: 1024 }).then(setPng);
-    QRCode.toString(result.data, { ...opts, type: "svg" }).then(setSvg);
+    setSvg(buildReliefSvg(result.data, { errorCorrectionLevel: ecl, margin: 0 }));
   }, [result, fg, bg, ecl, margin]);
 
   const saveHist = (h: Hist[]) => { setHist(h); localStorage.setItem(HKEY, JSON.stringify(h)); };
