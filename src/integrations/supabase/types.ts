@@ -116,6 +116,45 @@ export type Database = {
         }
         Relationships: []
       }
+      categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          id: string
+          image: string | null
+          image_alt: string | null
+          name: string
+          position: number
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          image?: string | null
+          image_alt?: string | null
+          name: string
+          position?: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          image?: string | null
+          image_alt?: string | null
+          name?: string
+          position?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           contact: string | null
@@ -146,9 +185,11 @@ export type Database = {
       custom_requests: {
         Row: {
           assignee: string | null
+          attachments: string[]
           budget: string | null
           category: string | null
           city: string | null
+          client_id: string | null
           created_at: string
           deadline: string | null
           description: string
@@ -159,8 +200,10 @@ export type Database = {
           notes: string | null
           order_id: string | null
           phone: string | null
+          protocol: number
           qty: number
           quote: Json
+          quote_deadline: string | null
           quote_status: string
           size: string | null
           status: string
@@ -168,9 +211,11 @@ export type Database = {
         }
         Insert: {
           assignee?: string | null
+          attachments?: string[]
           budget?: string | null
           category?: string | null
           city?: string | null
+          client_id?: string | null
           created_at?: string
           deadline?: string | null
           description: string
@@ -181,8 +226,10 @@ export type Database = {
           notes?: string | null
           order_id?: string | null
           phone?: string | null
+          protocol?: number
           qty?: number
           quote?: Json
+          quote_deadline?: string | null
           quote_status?: string
           size?: string | null
           status?: string
@@ -190,9 +237,11 @@ export type Database = {
         }
         Update: {
           assignee?: string | null
+          attachments?: string[]
           budget?: string | null
           category?: string | null
           city?: string | null
+          client_id?: string | null
           created_at?: string
           deadline?: string | null
           description?: string
@@ -203,14 +252,23 @@ export type Database = {
           notes?: string | null
           order_id?: string | null
           phone?: string | null
+          protocol?: number
           qty?: number
           quote?: Json
+          quote_deadline?: string | null
           quote_status?: string
           size?: string | null
           status?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "custom_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "custom_requests_order_id_fkey"
             columns: ["order_id"]
@@ -515,6 +573,42 @@ export type Database = {
         }
         Relationships: []
       }
+      media: {
+        Row: {
+          alt: string | null
+          created_at: string
+          height: number | null
+          id: string
+          mime: string | null
+          path: string
+          size: number | null
+          url: string
+          width: number | null
+        }
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime?: string | null
+          path: string
+          size?: number | null
+          url: string
+          width?: number | null
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime?: string | null
+          path?: string
+          size?: number | null
+          url?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
       order_events: {
         Row: {
           actor: string | null
@@ -561,6 +655,7 @@ export type Database = {
           unit_cost: number | null
           unit_price: number
           variant: string | null
+          variant_id: string | null
         }
         Insert: {
           id?: string
@@ -572,6 +667,7 @@ export type Database = {
           unit_cost?: number | null
           unit_price: number
           variant?: string | null
+          variant_id?: string | null
         }
         Update: {
           id?: string
@@ -583,6 +679,7 @@ export type Database = {
           unit_cost?: number | null
           unit_price?: number
           variant?: string | null
+          variant_id?: string | null
         }
         Relationships: [
           {
@@ -597,6 +694,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
             referencedColumns: ["id"]
           },
         ]
@@ -720,6 +824,7 @@ export type Database = {
       }
       product_variants: {
         Row: {
+          active: boolean
           created_at: string
           id: string
           image: string | null
@@ -732,6 +837,7 @@ export type Database = {
           stock: number
         }
         Insert: {
+          active?: boolean
           created_at?: string
           id?: string
           image?: string | null
@@ -744,6 +850,7 @@ export type Database = {
           stock?: number
         }
         Update: {
+          active?: boolean
           created_at?: string
           id?: string
           image?: string | null
@@ -778,15 +885,19 @@ export type Database = {
           description: string | null
           dimensions: string | null
           extra_days: number
+          featured: boolean
           id: string
+          image_alts: string[]
           images: string[]
           is_custom: boolean
           is_physical: boolean
+          made_to_order: boolean
           material: string | null
           min_stock: number
           name: string
           other_cost: number
           packaging_cost: number
+          position: number
           price: number
           production_hours: number | null
           seo_description: string | null
@@ -812,15 +923,19 @@ export type Database = {
           description?: string | null
           dimensions?: string | null
           extra_days?: number
+          featured?: boolean
           id?: string
+          image_alts?: string[]
           images?: string[]
           is_custom?: boolean
           is_physical?: boolean
+          made_to_order?: boolean
           material?: string | null
           min_stock?: number
           name: string
           other_cost?: number
           packaging_cost?: number
+          position?: number
           price?: number
           production_hours?: number | null
           seo_description?: string | null
@@ -846,15 +961,19 @@ export type Database = {
           description?: string | null
           dimensions?: string | null
           extra_days?: number
+          featured?: boolean
           id?: string
+          image_alts?: string[]
           images?: string[]
           is_custom?: boolean
           is_physical?: boolean
+          made_to_order?: boolean
           material?: string | null
           min_stock?: number
           name?: string
           other_cost?: number
           packaging_cost?: number
+          position?: number
           price?: number
           production_hours?: number | null
           seo_description?: string | null
@@ -887,6 +1006,50 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      qr_history: {
+        Row: {
+          client_id: string | null
+          content: string
+          created_at: string
+          id: string
+          imported_at: string
+          kind: string
+          label: string | null
+          settings: Json
+          source_key: string
+        }
+        Insert: {
+          client_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          imported_at?: string
+          kind: string
+          label?: string | null
+          settings?: Json
+          source_key: string
+        }
+        Update: {
+          client_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          imported_at?: string
+          kind?: string
+          label?: string | null
+          settings?: Json
+          source_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_history_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       qr_templates: {
         Row: {
@@ -995,6 +1158,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_coupon: {
+        Args: { _code: string; _subtotal: number }
+        Returns: Json
+      }
       convert_request_to_order: { Args: { _id: string }; Returns: string }
       create_order: {
         Args: { _customer: Json; _items: Json; _payment_method: string }
@@ -1040,7 +1207,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      storefront: { Args: { _preview?: boolean }; Returns: Json }
       submit_custom_request: { Args: { _data: Json }; Returns: string }
+      submit_custom_request_v2: {
+        Args: { _attachments: string[]; _data: Json }
+        Returns: Json
+      }
+      track_order: { Args: { _email: string; _number: number }; Returns: Json }
     }
     Enums: {
       app_role: "admin"

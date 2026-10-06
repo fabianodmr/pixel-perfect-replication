@@ -29,6 +29,13 @@
       "when": 1791179551429,
       "tag": "0003_dynamic_qrs_customization",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791261234041,
+      "tag": "0004_store_finalization",
+      "breakpoints": true
     }
   ]
 }
