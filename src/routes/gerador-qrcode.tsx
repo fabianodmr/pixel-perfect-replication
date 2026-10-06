@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   QrCode, Star, Wifi, Instagram, MessageCircle, Globe, MapPin, Download, Copy, Eye, Trash2, RotateCcw, Info, Eraser,
 } from "lucide-react";
-import { buildPix, buildWifi, normalizePixKey, normalizeUrl, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
+import { buildPix, buildReliefSvg, buildWifi, normalizePixKey, normalizeUrl, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
 
 export const Route = createFileRoute("/gerador-qrcode")({
   head: () => ({
