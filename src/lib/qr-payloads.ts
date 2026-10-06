@@ -84,3 +84,32 @@ export function parseAmount(v: string) {
   const n = Number(s);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : NaN;
 }
+
+/**
+ * SVG for 3D slicers / laser software (e.g. Flashforge, Bambu, LightBurn):
+ * only the dark modules as filled shapes — no background square, no strokes —
+ * so the importer extrudes just the QR pattern in relief.
+ */
+export function buildReliefSvg(
+  text: string,
+  opts: { errorCorrectionLevel?: "L" | "M" | "Q" | "H"; margin?: number; color?: string; moduleMm?: number } = {},
+): string {
+  const qr = QRCode.create(text, { errorCorrectionLevel: opts.errorCorrectionLevel ?? "Q" });
+  const n = qr.modules.size;
+  const m = Math.max(0, opts.margin ?? 0);
+  const total = n + m * 2;
+  const mm = opts.moduleMm ?? 1;
+  let d = "";
+  for (let y = 0; y < n; y++) {
+    let x = 0;
+    while (x < n) {
+      if (!qr.modules.get(y, x)) { x++; continue; }
+      const start = x;
+      while (x < n && qr.modules.get(y, x)) x++;
+      // Closed filled rectangle per horizontal run of dark modules.
+      d += `M${start + m} ${y + m}h${x - start}v1h-${x - start}z`;
+    }
+  }
+  const fill = opts.color ?? "#000000";
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${total * mm}mm" height="${total * mm}mm" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><path fill="${fill}" fill-rule="nonzero" d="${d}"/></svg>\n`;
+}
