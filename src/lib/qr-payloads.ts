@@ -1,4 +1,5 @@
 // Pure payload builders for the QR generator (no network).
+import QRCode from "qrcode";
 
 function emv(id: string, value: string) {
   return id + value.length.toString().padStart(2, "0") + value;

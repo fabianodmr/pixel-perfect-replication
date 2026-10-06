@@ -143,7 +143,7 @@ function QrPage() {
     if (!result) return;
     const opts = { errorCorrectionLevel: ecl, margin, color: { dark: fg, light: bg } };
     QRCode.toDataURL(result.data, { ...opts, width: 1024 }).then(setPng);
-    QRCode.toString(result.data, { ...opts, type: "svg" }).then(setSvg);
+    setSvg(buildReliefSvg(result.data, { errorCorrectionLevel: ecl, margin: 0 }));
   }, [result, fg, bg, ecl, margin]);
 
   const saveHist = (h: Hist[]) => { setHist(h); localStorage.setItem(HKEY, JSON.stringify(h)); };

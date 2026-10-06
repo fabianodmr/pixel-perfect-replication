@@ -6,7 +6,7 @@ import { Copy, Download, Pencil, BarChart3, ExternalLink, Palette } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { DYN_KINDS, PIX_PREFIX, makeSlug, scanUrl, toDestination, type DynKind } from "@/lib/qr-admin";
-import { buildPix, normalizePixKey, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
+import { buildPix, buildReliefSvg, normalizePixKey, parseAmount, validatePixKey, type PixKeyType } from "@/lib/qr-payloads";
 
 export type QrRow = Database["public"]["Tables"]["dynamic_qrs"]["Row"];
 export type ClientRow = Database["public"]["Tables"]["clients"]["Row"];
@@ -147,7 +147,7 @@ export function QrCard({ qr, client, onEdit }: { qr: QrRow; client?: ClientRow |
 
   async function downloadSvg() {
     try {
-      const svg = await QRCode.toString(url, { type: "svg", ...opts });
+      const svg = buildReliefSvg(url, { errorCorrectionLevel: ecc as "L" | "M" | "Q" | "H", margin: 0 });
       const blob = new Blob([svg], { type: "image/svg+xml" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
