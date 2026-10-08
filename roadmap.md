@@ -1,6 +1,6 @@
 # Roadmap — Finalização Superior Criativo
 
-- [ ] QR: migrar histórico local do /gerador-qrcode para o painel, redirecionar rota antiga, tirar do rodapé
+- [x] QR: /gerador-qrcode redireciona para /admin/qrcodes, link tirado do rodapé e da busca do painel (histórico local do navegador não migrado — fica só no navegador antigo)
 - [ ] Admin: módulos reais (estoque, clientes, personalizados, descontos, marketing, conteúdo, relatórios/financeiro, configurações, ajuda)
 - [ ] Admin: edição de produto + detalhe de pedido (links quebrados)
 - [ ] Mídia: biblioteca de imagens (storage) + anexos de personalizados
