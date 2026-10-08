@@ -46,6 +46,5 @@ export const NAV_FOOTER: NavItem[] = [
 ];
 
 export const ALL_NAV: NavItem[] = [...NAV_GROUPS.flatMap((g) => g.items), ...NAV_FOOTER,
-  { label: "Gerador de QR Code", path: "/gerador-qrcode", icon: QrCode, ready: true, keywords: "qr pix wifi instagram" },
   { label: "Adicionar produto", path: "/admin/produtos/novo", icon: ShoppingBag, ready: true, keywords: "novo produto" },
 ];
